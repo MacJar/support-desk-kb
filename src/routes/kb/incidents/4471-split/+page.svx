@@ -1,6 +1,6 @@
 ---
 layout: runbook
-title: '#4471 holds three problems, not one'
+title: '#4471 holds two problems, not one'
 owner: support desk
 status: proposed
 reviewed: 2026-12-31
@@ -8,14 +8,17 @@ signature: v1.eyJzdWIiOiIxNTAwMCIsImF1ZCI6ImNoYWxsZW5nZTp3aGF0LWl0LXNob3dzIiwiaW
 ---
 
 <script>
-  import SplitTable from '#lib/kb/SplitTable.svelte';
+  import CauseTable from '#lib/kb/CauseTable.svelte';
   import RenderStamp from '#lib/kb/RenderStamp.svelte';
   import Callout from '#lib/kb/Callout.svelte';
 </script>
 
-The desk merged every report about a wrong date into #4471. The queued parser fix solves only the largest of the three problems below. The other two need their own fix.
+The desk merged every report about a wrong date into #4471. The queued parser fix solves only the first problem below. The second needs its own fix.
 
-<SplitTable ticket={4471} repo="https://github.com/MacJar/support-desk-kb" />
+<CauseTable ticket={4471} />
+
+Tickets: [parser](https://github.com/MacJar/support-desk-kb/issues/1) ·
+[hint](https://github.com/MacJar/support-desk-kb/issues/2)
 
 ## How to tell them apart
 
@@ -24,9 +27,10 @@ The desk merged every report about a wrong date into #4471. The queued parser fi
 - **hint**: the day and the month trade places too, but the report came through the `booking-v3` form. The
   form asks for the month first, the person types it that way, and the form then reads it day first. The
   parser fix does not change this form.
-- **one-day**: the month is right and the day is one off. An invite says Tuesday 12 May and the calendar says
-  Monday 11 May. A flipped month cannot do that. One report names two cities that saw two different days, so
-  look at time zones first. The cause is not confirmed.
+
+A few reports name a date that is one day off, with the right month. The table counts them under `parser`, by
+tenant, and says how many there are. A flipped month cannot move a date by one day, so read them again after the
+parser fix ships. If they still happen, look at time zones first.
 
 <Callout kind="warn">
 Do not split by the intake tag. Intake guesses it from the reporter's browser. The cause depends on the
@@ -37,9 +41,7 @@ tenant's locale, the booking form they run and the way the report came in.
 
 - The export's pages overlap, so some reports come twice. Each report id counts once here.
 - The cause rule is `causeOf` in `src/lib/kb/causes.ts`. The table runs it on every build.
-- The one-day reports are the ones the desk listed in `desk-notes.json`. The page
-  [#4471](/kb/incidents/4471) still counts them under `parser`, by tenant, so its parser row is higher by
-  that number.
+- The reports with a one-day move are listed in `desk-notes.json`.
 - Four parser reports name no dates at all. They sit there by tenant and way in, not by what they say.
 
 ## What to change on the desk
